@@ -683,8 +683,11 @@
     }
   }
 
+  let recommendSeq = 0;
+
   async function recommend(event) {
     event.preventDefault();
+    const seq = ++recommendSeq;
     flareStall();
     const location = els.neighbourhood.value;
     if (!location) {
@@ -707,6 +710,7 @@
       min_rating: Number(els.rating.value),
       notes: composeNotes(),
     };
+    els.resultsSection.scrollIntoView({ behavior: motionOk() ? "smooth" : "auto", block: "nearest" });
 
     try {
       const response = await fetch("/api/recommendations", {
@@ -723,7 +727,11 @@
         throw new Error(typeof message === "string" ? message : JSON.stringify(message));
       }
       const result = await response.json();
-      const moodLabel = els.moodInput.value.trim() || state.activeMood.split(",")[0];
+      if (seq !== recommendSeq) return;
+      const moodBits = [];
+      if (state.cuisine) moodBits.push(state.cuisine);
+      moodBits.push(els.moodInput.value.trim() || state.activeMood.split(",")[0]);
+      const moodLabel = moodBits.filter(Boolean).join(" · ");
       renderResults(result.recommendations || [], {
         summary: result.summary || "",
         relaxations: result.relaxations || [],
@@ -732,6 +740,7 @@
       });
       showPanel("discover");
     } catch (err) {
+      if (seq !== recommendSeq) return;
       els.rankedList.innerHTML = "";
       els.bootError.hidden = false;
       els.bootError.textContent = err.message || String(err);
@@ -759,6 +768,7 @@
     const button = event.target.closest("[data-cuisine]");
     if (!button) return;
     markCuisine(button.getAttribute("data-cuisine") || "");
+    recommend({ preventDefault() {} });
   });
   els.cuisineSearch.addEventListener("input", renderCuisineChoices);
   els.neighbourhood.addEventListener("change", updateSubtitle);

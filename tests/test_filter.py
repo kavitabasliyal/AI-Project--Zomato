@@ -236,33 +236,39 @@ def test_relaxation_stops_when_pool_is_large_enough() -> None:
     assert "thai" not in {item.id for item in result.candidates}
 
 
-def test_drop_cuisine_then_rating_then_budget_neighbours() -> None:
+def test_chosen_cuisine_stays_when_the_pool_is_short() -> None:
     frame = _frame(
         [
             _row(
-                "only",
-                cuisines=["Thai"],
+                "gelato",
+                cuisines=["Ice Cream"],
                 rating=3.2,
                 cost_for_two=500,
                 votes=40,
-            )
+            ),
+            _row(
+                "thai",
+                cuisines=["Thai"],
+                rating=4.8,
+                cost_for_two=200,
+                votes=400,
+            ),
         ]
     )
     result = retrieve_candidates(
         frame,
         Preferences(
             location="Banashankari",
-            cuisines=["Italian"],
+            cuisines=["Ice Cream"],
             min_rating=3.5,
             budget=BudgetBand.LOW,
         ),
         candidate_limit=15,
         budget_cuts=CUTS,
     )
-    assert [item.id for item in result.candidates] == ["only"]
+    assert [item.id for item in result.candidates] == ["gelato"]
     assert result.relaxations == [
         NOTE_CUISINE_WIDENED,
-        NOTE_CUISINE_DROPPED,
         NOTE_RATING_LOWERED,
         NOTE_BUDGET_WIDENED,
     ]

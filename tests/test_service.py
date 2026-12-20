@@ -188,7 +188,8 @@ def test_valid_json_puts_catalog_facts_on_card(tmp_path: Path) -> None:
     assert fake.calls == 1
     assert result.used_fallback is False
     assert result.summary == "Chinese picks for Banashankari."
-    assert len(result.recommendations) == 3
+    # Only the two Chinese restaurants stay. The shortlist is not padded with other cuisines.
+    assert len(result.recommendations) == 2
 
     top = result.recommendations[0]
     assert top.id == "aaaaaaaaaaaaaaaa"

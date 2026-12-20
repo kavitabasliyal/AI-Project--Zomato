@@ -82,18 +82,8 @@ def retrieve_candidates(
             budget_cuts=budget_cuts,
         )
 
-    if len(pool) < target and preferences.cuisines:
-        cuisine_mode = "any"
-        relaxations.append(NOTE_CUISINE_DROPPED)
-        pool = _apply_filters(
-            frame,
-            preferences,
-            cuisine_mode=cuisine_mode,
-            min_rating=min_rating,
-            budget_bands=budget_bands,
-            budget_cuts=budget_cuts,
-        )
-
+    # A chosen cuisine stays on. A short pool is returned as-is rather than
+    # filled with other food. Rating and budget may still loosen inside it.
     if len(pool) < target:
         min_rating = max(0.0, round(preferences.min_rating - 0.3, 10))
         relaxations.append(NOTE_RATING_LOWERED)
