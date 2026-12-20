@@ -170,14 +170,26 @@ def _row_matches(
 
 
 def _matches_locality(row: pd.Series, location: str) -> bool:
-    target = location.casefold()
-    row_location = _as_text(row.get("location"))
-    if row_location and row_location.casefold() == target:
+    """Match the locality, or a more specific name under it.
+
+    ``Koramangala`` also covers ``Koramangala 5th Block``. A block name does
+    not cover its siblings, and a shared prefix without a word break does
+    not count (``BTM`` does not cover ``BTMLayout``).
+    """
+    if _same_or_more_specific(_as_text(row.get("location")), location):
         return True
-    for area in _as_str_list(row.get("listed_areas")):
-        if area.casefold() == target:
-            return True
-    return False
+    return any(
+        _same_or_more_specific(area, location)
+        for area in _as_str_list(row.get("listed_areas"))
+    )
+
+
+def _same_or_more_specific(candidate: str, selected: str) -> bool:
+    folded = candidate.casefold()
+    target = selected.casefold()
+    if not folded or not target:
+        return False
+    return folded == target or folded.startswith(target + " ")
 
 
 def _matches_cuisine(

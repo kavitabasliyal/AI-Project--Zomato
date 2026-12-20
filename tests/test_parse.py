@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from app.config import Settings
-from app.llm.client import LLMClient
+from app.llm.client import LLMClient, LLMError
 from app.llm.parse import (
     EXPLANATION_MAX,
     FALLBACK_SUMMARY,
@@ -249,3 +251,91 @@ def test_client_constructs_from_settings_without_network() -> None:
     client = LLMClient(settings=settings)
     assert client.settings.llm_base_url == "https://api.groq.com/openai/v1"
     assert client.settings.llm_model == "openai/gpt-oss-120b"
+
+
+class _RecordingHttp:
+    """Records the JSON body of one chat completion."""
+
+    def __init__(self, content: str) -> None:
+        self.content = content
+        self.bodies: list[dict[str, object]] = []
+
+    def post(self, url: str, headers: dict[str, str], json: dict[str, object]):
+        self.bodies.append(json)
+        return _JsonResponse(
+            {
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"content": self.content},
+                    }
+                ]
+            }
+        )
+
+
+class _JsonResponse:
+    def __init__(self, payload: dict[str, object]) -> None:
+        self._payload = payload
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def json(self) -> dict[str, object]:
+        return self._payload
+
+
+def test_gpt_oss_request_keeps_reasoning_short_and_budgets_json() -> None:
+    settings = Settings(
+        _env_file=None,
+        LLM_BASE_URL="https://api.groq.com/openai/v1",
+        LLM_API_KEY="test-key",
+        LLM_MODEL="openai/gpt-oss-120b",
+    )
+    http = _RecordingHttp('{"ok": true}')
+    client = LLMClient(settings=settings, http_client=http)
+    assert client.complete([{"role": "user", "content": "rank"}]) == '{"ok": true}'
+    body = http.bodies[0]
+    assert body["reasoning_effort"] == "low"
+    assert body["max_completion_tokens"] == 4096
+    assert body["response_format"] == {"type": "json_object"}
+
+
+def test_non_reasoning_model_omits_reasoning_effort() -> None:
+    settings = Settings(
+        _env_file=None,
+        LLM_BASE_URL="https://api.groq.com/openai/v1",
+        LLM_API_KEY="test-key",
+        LLM_MODEL="llama-3.3-70b-versatile",
+    )
+    http = _RecordingHttp('{"ok": true}')
+    client = LLMClient(settings=settings, http_client=http)
+    client.complete([{"role": "user", "content": "rank"}])
+    assert "reasoning_effort" not in http.bodies[0]
+    assert http.bodies[0]["max_completion_tokens"] == 4096
+
+
+def test_empty_content_names_finish_reason() -> None:
+    settings = Settings(
+        _env_file=None,
+        LLM_BASE_URL="https://api.groq.com/openai/v1",
+        LLM_API_KEY="test-key",
+        LLM_MODEL="openai/gpt-oss-120b",
+    )
+
+    class _EmptyHttp:
+        def post(self, url: str, headers: dict[str, str], json: dict[str, object]):
+            return _JsonResponse(
+                {
+                    "choices": [
+                        {
+                            "finish_reason": "length",
+                            "message": {"content": ""},
+                        }
+                    ]
+                }
+            )
+
+    client = LLMClient(settings=settings, http_client=_EmptyHttp())
+    with pytest.raises(LLMError, match="finish_reason=length"):
+        client.complete([{"role": "user", "content": "rank"}])

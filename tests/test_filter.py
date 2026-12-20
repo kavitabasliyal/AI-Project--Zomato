@@ -76,6 +76,32 @@ def test_locality_case_insensitive_and_listed_areas() -> None:
     assert ids == {"loc1", "loc2"}
 
 
+def test_parent_locality_includes_its_blocks() -> None:
+    frame = _frame(
+        [
+            _row("plain", location="Koramangala", cuisines=["Ice Cream"]),
+            _row("fifth", location="Koramangala 5th Block", cuisines=["Ice Cream"]),
+            _row("seventh", location="Koramangala 7th Block", cuisines=["Ice Cream"]),
+            _row("elsewhere", location="Indiranagar", cuisines=["Ice Cream"]),
+        ]
+    )
+    parent = retrieve_candidates(
+        frame,
+        Preferences(location="Koramangala", cuisines=["Ice Cream"]),
+        candidate_limit=15,
+        budget_cuts=CUTS,
+    )
+    assert {item.id for item in parent.candidates} == {"plain", "fifth", "seventh"}
+
+    block = retrieve_candidates(
+        frame,
+        Preferences(location="Koramangala 5th Block", cuisines=["Ice Cream"]),
+        candidate_limit=15,
+        budget_cuts=CUTS,
+    )
+    assert {item.id for item in block.candidates} == {"fifth"}
+
+
 def test_cuisine_intersection_and_any() -> None:
     frame = _frame(
         [

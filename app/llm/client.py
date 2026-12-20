@@ -14,6 +14,16 @@ class LLMError(Exception):
     """Raised when the chat completion fails after retries."""
 
 
+# gpt-oss spends completion tokens on hidden reasoning before it writes JSON.
+# Groq's default budget is 1024, which is often used up before any content,
+# so the API returns 200 with an empty message and the ranker falls back.
+_COMPLETION_TOKEN_BUDGET = 4096
+
+
+def _limits_reasoning(model: str) -> bool:
+    return "gpt-oss" in model.casefold()
+
+
 class LLMClient:
     """Call Groq (or another OpenAI-compatible host) for chat completions."""
 
@@ -65,8 +75,11 @@ class LLMClient:
             "model": self.settings.llm_model,
             "messages": messages,
             "temperature": self.settings.llm_temperature,
+            "max_completion_tokens": _COMPLETION_TOKEN_BUDGET,
             "response_format": {"type": "json_object"},
         }
+        if _limits_reasoning(self.settings.llm_model):
+            body["reasoning_effort"] = "low"
 
         client = self._http or httpx.Client(
             timeout=self.settings.llm_timeout_seconds
@@ -75,9 +88,13 @@ class LLMClient:
             response = client.post(url, headers=headers, json=body)
             response.raise_for_status()
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
             if not isinstance(content, str) or not content.strip():
-                raise LLMError("LLM returned empty content")
+                finish = choice.get("finish_reason")
+                raise LLMError(
+                    f"LLM returned empty content (finish_reason={finish})"
+                )
             # Validate JSON before returning so invalid payloads trigger retry.
             json.loads(content)
             return content

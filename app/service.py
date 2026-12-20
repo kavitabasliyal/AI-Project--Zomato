@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Optional, Protocol
 
 from app.catalog.store import CatalogStore
@@ -11,6 +12,8 @@ from app.llm.parse import FALLBACK_SUMMARY, fill_explanation, parse_llm_response
 from app.llm.prompt import build_messages
 from app.models import Card, Preferences, RecommendationResult, Restaurant
 from app.retrieval.filter import retrieve_candidates
+
+logger = logging.getLogger(__name__)
 
 
 class PreferenceValidationError(ValueError):
@@ -78,8 +81,15 @@ class RecommendationService:
             )
             if parsed.model_kept == 0:
                 used_fallback = True
-        except Exception:  # noqa: BLE001 - any client failure uses deterministic cards
+                logger.warning(
+                    "Catalog ranking used: the model returned no known restaurant ids"
+                )
+        except Exception as exc:  # noqa: BLE001 - any client failure uses deterministic cards
             # LLMClient already retries once; fakes may raise other errors.
+            logger.warning(
+                "Catalog ranking used: language model call failed (%s)",
+                type(exc).__name__,
+            )
             used_fallback = True
             parsed = parse_llm_response(
                 {"summary": "", "recommendations": []},
