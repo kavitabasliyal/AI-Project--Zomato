@@ -40,6 +40,7 @@
     activeMood: "lively evening, buzzing spot, good for going out",
     lastCards: [],
     saved: loadSaved(),
+    requestedLocation: "",
   };
 
   function motionOk() {
@@ -136,11 +137,21 @@
     return card.cost_label || "Cost n/a";
   }
 
-  function placeLine(card) {
+  function placeLine(card, { listingNote = false } = {}) {
     const bits = [];
     if (card.location) bits.push(card.location);
+    if (listingNote && listedElsewhere(card)) {
+      bits.push(`Also listed in ${state.requestedLocation}`);
+    }
     bits.push(costLine(card));
     return bits.join(" · ");
+  }
+
+  function listedElsewhere(card) {
+    const selected = (state.requestedLocation || "").trim().toLowerCase();
+    const loc = String(card.location || "").trim().toLowerCase();
+    if (!selected || !loc) return false;
+    return loc !== selected && !loc.startsWith(`${selected} `);
   }
 
   function ratingLine(card) {
@@ -188,7 +199,7 @@
     if (name === "saved") renderSavedPanel();
   }
 
-  function cardHtml(card, { showSave = true } = {}) {
+  function cardHtml(card, { showSave = true, listingNote = false } = {}) {
     const rank = Number(card.rank) || 1;
     const name = escapeHtml(card.name);
     const title = card.url
@@ -203,8 +214,10 @@
     const cuisine = card.cuisines
       ? `<p class="spot-cuisine">${escapeHtml(card.cuisines)}</p>`
       : "";
-    const why = card.explanation
-      ? `<p class="spot-why"><span class="spot-label">Why it fits. </span>${escapeHtml(card.explanation)}</p>`
+    const explanation = String(card.explanation || "");
+    const catalogFill = explanation.startsWith("Included from the catalog ranking");
+    const why = explanation
+      ? `<p class="spot-why">${catalogFill ? "" : `<span class="spot-label">Why it fits. </span>`}${escapeHtml(explanation)}</p>`
       : "";
 
     return `
@@ -217,7 +230,7 @@
     </div>
     <p class="spot-rating">${escapeHtml(ratingLine(card))}</p>
   </div>
-  <p class="spot-place">${escapeHtml(placeLine(card))}</p>
+  <p class="spot-place">${escapeHtml(placeLine(card, { listingNote }))}</p>
   ${why}
   ${saveBtn}
 </article>`;
@@ -244,7 +257,7 @@
     });
   }
 
-  function renderResults(cards, { summary, relaxations, usedFallback, moodLabel, keepSummary } = {}) {
+  function renderResults(cards, { summary, relaxations, usedFallback, moodLabel, keepSummary, area } = {}) {
     state.lastCards = cards || [];
     try {
       localStorage.setItem(
@@ -252,7 +265,7 @@
         JSON.stringify({
           cards: state.lastCards,
           summary: summary ?? els.aiSummary.textContent,
-          location: els.neighbourhood.value,
+          location: state.requestedLocation || els.neighbourhood.value,
         }),
       );
     } catch {
@@ -263,10 +276,10 @@
     els.resultsSection.hidden = false;
 
     const count = state.lastCards.length;
-    const area = els.neighbourhood.value || "Bangalore";
+    const place = area || state.requestedLocation || els.neighbourhood.value || "Bangalore";
     const mood = moodLabel || els.moodInput.value.trim() || "your mood";
     if (!keepSummary) {
-      els.shortlistSummary.textContent = `Ranked ${count} fit${count === 1 ? "" : "s"} in ${area} for "${mood}"`;
+      els.shortlistSummary.textContent = `Ranked ${count} fit${count === 1 ? "" : "s"} in ${place} for "${mood}"`;
       els.topCount.textContent = count ? `${count} shown` : "None shown";
     }
 
@@ -297,7 +310,7 @@
       return;
     }
 
-    els.rankedList.innerHTML = state.lastCards.map((card) => cardHtml(card)).join("");
+    els.rankedList.innerHTML = state.lastCards.map((card) => cardHtml(card, { listingNote: true })).join("");
     bindSaveButtons(els.rankedList);
     if (!keepSummary && motionOk()) {
       gsap.from(els.rankedList.querySelectorAll(".spot"), {
@@ -317,7 +330,7 @@
       return;
     }
     els.shortlistEmpty.hidden = true;
-    els.shortlistList.innerHTML = state.lastCards.map((card) => cardHtml(card)).join("");
+    els.shortlistList.innerHTML = state.lastCards.map((card) => cardHtml(card, { listingNote: true })).join("");
     bindSaveButtons(els.shortlistList);
   }
 
@@ -490,9 +503,17 @@
     });
   }
 
+  function cuisineMatches(name, query) {
+    if (!query) return true;
+    return name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .some((word) => word.startsWith(query));
+  }
+
   function renderCuisineChoices() {
     const query = (els.cuisineSearch.value || "").trim().toLowerCase();
-    let names = cuisineNames().filter((name) => !query || name.toLowerCase().includes(query));
+    let names = cuisineNames().filter((name) => cuisineMatches(name, query));
     if (state.cuisine && !names.includes(state.cuisine)) {
       names = [state.cuisine, ...names];
     }
@@ -690,16 +711,24 @@
     const seq = ++recommendSeq;
     flareStall();
     const location = els.neighbourhood.value;
+    const moodBits = [];
+    if (state.cuisine) moodBits.push(state.cuisine);
+    moodBits.push(els.moodInput.value.trim() || (state.activeMood || "").split(",")[0]);
+    const moodLabel = moodBits.filter(Boolean).join(" · ");
     if (!location) {
       els.bootError.hidden = false;
       els.bootError.textContent = "Choose a neighbourhood first.";
       return;
     }
+    state.requestedLocation = location;
     els.bootError.hidden = true;
     els.idleHint.hidden = true;
     els.resultsSection.hidden = false;
     els.shortlistSummary.textContent = `Shortlisting spots in ${location}…`;
     els.topCount.textContent = "…";
+    els.statusChips.innerHTML = "";
+    els.aiSummary.hidden = true;
+    els.aiSummary.textContent = "";
     els.rankedList.innerHTML =
       `<p class="quiet">Finding restaurants in ${escapeHtml(location)}.</p>`;
 
@@ -728,15 +757,12 @@
       }
       const result = await response.json();
       if (seq !== recommendSeq) return;
-      const moodBits = [];
-      if (state.cuisine) moodBits.push(state.cuisine);
-      moodBits.push(els.moodInput.value.trim() || state.activeMood.split(",")[0]);
-      const moodLabel = moodBits.filter(Boolean).join(" · ");
       renderResults(result.recommendations || [], {
         summary: result.summary || "",
         relaxations: result.relaxations || [],
         usedFallback: Boolean(result.used_fallback),
         moodLabel,
+        area: location,
       });
       showPanel("discover");
     } catch (err) {

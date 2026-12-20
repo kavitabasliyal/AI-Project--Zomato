@@ -87,8 +87,9 @@ class RecommendationService:
         except Exception as exc:  # noqa: BLE001 - any client failure uses deterministic cards
             # LLMClient already retries once; fakes may raise other errors.
             logger.warning(
-                "Catalog ranking used: language model call failed (%s)",
+                "Catalog ranking used: language model call failed (%s: %s)",
                 type(exc).__name__,
+                exc,
             )
             used_fallback = True
             parsed = parse_llm_response(
@@ -97,7 +98,11 @@ class RecommendationService:
                 self.settings.top_k,
             )
 
-        cards = self._hydrate(parsed.recommendations, retrieval.candidates)
+        cards = self._hydrate(
+            parsed.recommendations,
+            retrieval.candidates,
+            fill_shortfall=parsed.model_kept == 0,
+        )
         summary = parsed.summary if cards else FALLBACK_SUMMARY
         if used_fallback:
             summary = FALLBACK_SUMMARY
@@ -147,6 +152,8 @@ class RecommendationService:
         self,
         parsed_items: list,
         candidates: list[Restaurant],
+        *,
+        fill_shortfall: bool = False,
     ) -> list[Card]:
         by_id = {item.id: item for item in candidates}
         cards: list[Card] = []
@@ -161,8 +168,9 @@ class RecommendationService:
             used_ids.add(restaurant.id)
             cards.append(_card_from_restaurant(restaurant, item.rank, item.explanation))
 
-        # Stale / missing hydrate ids: fill from the deterministic shortlist.
-        if len(cards) < self.settings.top_k:
+        # Fallback rankings can be short if an id no longer resolves.
+        # A successful model list is not topped up with places it skipped.
+        if fill_shortfall and len(cards) < self.settings.top_k:
             next_rank = len(cards) + 1
             for candidate in candidates:
                 if len(cards) >= self.settings.top_k:

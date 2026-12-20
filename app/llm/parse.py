@@ -73,7 +73,12 @@ def parse_llm_response(
     candidates: list[Restaurant],
     top_k: int,
 ) -> ParseResult:
-    """Keep known ids, drop duplicates, fill shortfall, cut to top_k."""
+    """Keep known ids, drop duplicates, and cut to top_k.
+
+    A shorter model list is kept as-is. Places the model left out are not
+    added back. The deterministic shortlist is used only when the model
+    returned no known restaurant id.
+    """
     if top_k <= 0:
         return ParseResult(summary=FALLBACK_SUMMARY, recommendations=[], model_kept=0)
 
@@ -134,20 +139,23 @@ def parse_llm_response(
         key=lambda item: (item.rank, det_index.get(item.restaurant_id, 10**9))
     )
 
-    for candidate in candidates:
-        if len(kept) >= top_k:
-            break
-        if candidate.id in seen:
-            continue
-        seen.add(candidate.id)
-        kept.append(
-            ParsedItem(
-                restaurant_id=candidate.id,
-                rank=len(kept) + 1,
-                explanation=fill_explanation(candidate),
-                from_model=False,
+    # Only a failed ranking is filled from score order. A deliberate short
+    # list (for example two dosa places, and not the ice-cream shops) stays short.
+    if model_kept == 0:
+        for candidate in candidates:
+            if len(kept) >= top_k:
+                break
+            if candidate.id in seen:
+                continue
+            seen.add(candidate.id)
+            kept.append(
+                ParsedItem(
+                    restaurant_id=candidate.id,
+                    rank=len(kept) + 1,
+                    explanation=fill_explanation(candidate),
+                    from_model=False,
+                )
             )
-        )
 
     final = kept[:top_k]
     for index, item in enumerate(final, start=1):

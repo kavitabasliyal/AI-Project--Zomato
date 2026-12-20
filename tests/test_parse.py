@@ -78,9 +78,8 @@ def test_unknown_ids_dropped() -> None:
     result = parse_llm_response(raw, _candidates(), top_k=3)
     ids = [item.restaurant_id for item in result.recommendations]
     assert "unknown" not in ids
-    assert ids[0] == "id_a"
+    assert ids == ["id_a"]
     assert result.model_kept == 1
-    assert len(result.recommendations) == 3
 
 
 def test_duplicates_collapsed_to_first() -> None:
@@ -111,7 +110,7 @@ def test_duplicates_collapsed_to_first() -> None:
     assert result.model_kept == 2
 
 
-def test_shortfall_filled_from_deterministic_order() -> None:
+def test_short_model_list_is_not_padded() -> None:
     raw = {
         "summary": "Only one model pick.",
         "recommendations": [
@@ -123,13 +122,10 @@ def test_shortfall_filled_from_deterministic_order() -> None:
         ],
     }
     result = parse_llm_response(raw, _candidates(), top_k=5)
-    ids = [item.restaurant_id for item in result.recommendations]
-    assert ids[0] == "id_c"
-    # Remaining slots follow catalog order, skipping already kept id_c.
-    assert ids[1:] == ["id_a", "id_b", "id_d", "id_e"]
-    filled = [item for item in result.recommendations if not item.from_model]
-    assert len(filled) == 4
-    assert "catalog ranking" in filled[0].explanation
+    assert [item.restaurant_id for item in result.recommendations] == ["id_c"]
+    assert result.model_kept == 1
+    assert all(item.from_model for item in result.recommendations)
+    assert result.summary == "Only one model pick."
 
 
 def test_summary_and_explanation_length_caps() -> None:
