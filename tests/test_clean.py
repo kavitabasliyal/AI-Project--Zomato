@@ -84,6 +84,16 @@ def test_repair_name_mojibake_and_blank() -> None:
     assert repair_name("   ") == ""
     # Already-valid UTF-8 names stay unchanged.
     assert repair_name("Spice Elephant") == "Spice Elephant"
+    assert repair_name("Café") == "Café"
+
+
+def test_repair_name_undoes_repeated_cafe_encoding() -> None:
+    garbled = "Sector 7 Café"
+    for _ in range(4):
+        garbled = garbled.encode("utf-8").decode("latin-1")
+    assert "Café" not in garbled
+    assert repair_name(garbled) == "Sector 7 Café"
+    assert repair_name("Brother\u0092s Bar") == "Brother’s Bar"
 
 
 def test_repair_name_failed_round_trip_keeps_original() -> None:

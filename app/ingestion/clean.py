@@ -127,30 +127,66 @@ def parse_yes_no(value: object) -> bool:
     return text.lower() == "yes"
 
 
+# Bytes 0x80–0x9F are controls in Latin-1 and punctuation in Windows-1252.
+# A curly apostrophe often survives a UTF-8 repair as U+0092.
+_CP1252_C1 = str.maketrans(
+    {
+        0x80: "\u20ac",
+        0x82: "\u201a",
+        0x83: "\u0192",
+        0x84: "\u201e",
+        0x85: "\u2026",
+        0x86: "\u2020",
+        0x87: "\u2021",
+        0x88: "\u02c6",
+        0x89: "\u2030",
+        0x8A: "\u0160",
+        0x8B: "\u2039",
+        0x8C: "\u0152",
+        0x8E: "\u017D",
+        0x91: "\u2018",
+        0x92: "\u2019",
+        0x93: "\u201c",
+        0x94: "\u201d",
+        0x95: "\u2022",
+        0x96: "\u2013",
+        0x97: "\u2014",
+        0x98: "\u02dc",
+        0x99: "\u2122",
+        0x9A: "\u0161",
+        0x9B: "\u203a",
+        0x9C: "\u0153",
+        0x9E: "\u017e",
+        0x9F: "\u0178",
+    }
+)
+_MOJIBAKE_PASSES = 6
+
+
 def repair_name(value: object) -> str:
-    """Strip a name and repair obvious Latin-1/UTF-8 mojibake when possible."""
+    """Strip a name and undo repeated Latin-1/UTF-8 mojibake when possible."""
     if value is None:
         return ""
     if isinstance(value, float) and math.isnan(value):
         return ""
 
-    original = str(value).strip()
-    if not original:
+    text = str(value).strip()
+    if not text:
         return ""
 
-    try:
-        repaired = original.encode("latin-1").decode("utf-8")
-    except (UnicodeEncodeError, UnicodeDecodeError):
-        return original
+    for _ in range(_MOJIBAKE_PASSES):
+        try:
+            repaired = text.encode("latin-1").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            break
+        if not repaired or repaired == text:
+            break
+        # Keep the last readable form when a pass produces control noise.
+        if any(ord(char) < 32 and char not in "\t\n\r" for char in repaired):
+            break
+        text = repaired
 
-    if not repaired or repaired == original:
-        return original
-
-    # Keep the original when the round trip is still unreadable control noise.
-    if any(ord(char) < 32 and char not in "\t\n\r" for char in repaired):
-        return original
-
-    return repaired
+    return text.translate(_CP1252_C1)
 
 
 def _strip_optional_text(value: object) -> Optional[str]:
@@ -219,7 +255,7 @@ def clean_frame(frame: pd.DataFrame) -> pd.DataFrame:
         {
             "name": [repair_name(value) for value in col("name").tolist()],
             "address": [
-                _strip_optional_text(value) or "" for value in col("address").tolist()
+                repair_name(value) for value in col("address").tolist()
             ],
             "url": [_strip_optional_text(value) or "" for value in col("url").tolist()],
             "location": [
