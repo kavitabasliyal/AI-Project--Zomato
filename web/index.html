@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NammaCrave — Chase a craving</title>
+  <link rel="stylesheet" href="/app.css?v=stage">
+</head>
+<body>
+  <a class="skip" href="#top">Skip to content</a>
+  <div class="app board">
+    <header class="board-title">
+      <p class="brand">NammaCrave</p>
+      <h1>Chase a <span class="hot">craving</span></h1>
+    </header>
+    <div class="scope">
+        <label for="neighbourhood-select">Neighbourhood</label>
+        <select id="neighbourhood-select">
+          <option value="">Loading…</option>
+        </select>
+        <p id="neighbourhood-subtitle" class="status">Bangalore</p>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <svg viewBox="0 0 640 168">
+          <defs>
+            <filter id="heat-blur" x="-30%" y="-50%" width="160%" height="200%">
+              <feGaussianBlur stdDeviation="8"/>
+            </filter>
+          </defs>
+          <ellipse class="heat" cx="268" cy="124" rx="130" ry="26" filter="url(#heat-blur)"/>
+          <g class="chili">
+            <path class="chili-body" d="M46 108C28 86 38 58 66 52c6 16-4 30-8 48-2 10-8 16-12 8z"/>
+            <path class="chili-stem" d="M64 54c4-12 16-10 10 2"/>
+          </g>
+          <g class="tawa">
+            <ellipse class="tawa-shadow" cx="268" cy="142" rx="158" ry="14"/>
+            <ellipse class="tawa-pan" cx="268" cy="126" rx="152" ry="24"/>
+            <ellipse class="tawa-face" cx="268" cy="120" rx="124" ry="16"/>
+          </g>
+          <g class="dosa-rig">
+            <ellipse class="dosa-crust" cx="268" cy="116" rx="96" ry="20"/>
+            <ellipse class="dosa" cx="268" cy="114" rx="84" ry="16"/>
+            <ellipse class="dosa-bubble" cx="242" cy="112" rx="9" ry="3.5"/>
+            <ellipse class="dosa-bubble dosa-bubble-b" cx="292" cy="116" rx="6" ry="2.4"/>
+          </g>
+          <g class="tawa-steam">
+            <path class="wisp" d="M236 96c2-12 14-10 12-24"/>
+            <path class="wisp" d="M268 90c4-14 16-10 14-26"/>
+            <path class="wisp" d="M300 98c4-12 16-8 12-22"/>
+          </g>
+          <g class="coffee">
+            <ellipse class="davara" cx="530" cy="140" rx="40" ry="11"/>
+            <ellipse class="davara-well" cx="530" cy="136" rx="28" ry="7"/>
+            <path class="tumbler" d="M506 130l10-46h28l10 46z"/>
+            <path class="coffee-fill" d="M512 122l6-24h24l6 24z"/>
+            <ellipse class="foam" cx="530" cy="86" rx="14" ry="4.5"/>
+            <path class="tumbler-rim" d="M516 84h28"/>
+            <path class="wisp coffee-wisp" d="M518 70c4-8 12-6 10-16"/>
+            <path class="wisp coffee-wisp" d="M538 66c4-10 14-6 10-18"/>
+          </g>
+        </svg>
+      </div>
+      <nav class="views" aria-label="Views">
+        <button type="button" data-nav="discover" class="nav-link is-active" aria-selected="true">Discover</button>
+        <button type="button" data-nav="shortlist" class="nav-link" aria-selected="false">Shortlist</button>
+        <button type="button" data-nav="saved" class="nav-link" aria-selected="false">Saved</button>
+    </nav>
+
+    <main id="top" class="work-slot">
+      <section class="panel is-active" data-panel="discover">
+        <p class="lead">Describe a mood. Names, ratings and cost for two come from the Bangalore catalog.</p>
+
+        <form id="mood-form" class="field" role="search">
+          <label for="mood-input">Mood</label>
+          <div class="mood-row">
+            <input id="mood-input" type="search" placeholder="Wood-fired pizza, quiet coffee, late dosa" maxlength="200">
+            <button type="submit" class="btn-primary">Rank shortlist</button>
+          </div>
+        </form>
+
+        <div class="presets" role="group" aria-label="Mood presets">
+          <button type="button" class="mood-chip is-on" data-mood="lively evening, buzzing spot, good for going out" aria-pressed="true">Lively evening</button>
+          <button type="button" class="mood-chip" data-mood="quiet and cozy, calm seating, relaxed vibe" aria-pressed="false">Quiet and cozy</button>
+          <button type="button" class="mood-chip" data-mood="quick comfort food, fast service, casual" aria-pressed="false">Quick comfort</button>
+          <button type="button" class="mood-chip" data-mood="rainy-day coffee, cafe, warm drinks, cozy indoor" aria-pressed="false">Rainy-day coffee</button>
+        </div>
+
+        <div class="tools">
+          <div class="tool">
+            <span id="budget-label">Budget</span>
+            <div id="budget-choices" class="choice-row" role="radiogroup" aria-labelledby="budget-label">
+              <button type="button" class="choice is-on" data-budget="" aria-pressed="true">Any</button>
+            </div>
+          </div>
+          <div class="tool">
+            <label for="rating-range">
+              <span>Minimum rating</span>
+              <span id="rating-value">3.5</span>
+            </label>
+            <input id="rating-range" type="range" min="0" max="5" step="0.1" value="3.5">
+          </div>
+          <div class="tool tool-cuisine">
+            <div class="mind-head">
+              <h2 id="cuisine-label" class="mind-title">What's on your mind?</h2>
+              <div class="mind-controls">
+                <input id="cuisine-search" class="cuisine-search" type="search" placeholder="Search cuisines" autocomplete="off" aria-label="Search cuisines">
+                <button type="button" class="mind-arrow" id="mind-prev" aria-label="Show previous cuisines">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" class="mind-arrow" id="mind-next" aria-label="Show next cuisines">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="mind-viewport" class="mind-viewport">
+              <div id="cuisine-choices" class="mind-track" role="listbox" aria-labelledby="cuisine-label">
+                <div class="mind-set">
+                  <button type="button" class="mind-item is-on" data-cuisine="" aria-pressed="true" aria-selected="true">
+                    <span class="mind-plate" aria-hidden="true">✨</span>
+                    <span class="mind-name">Anything</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p id="cuisine-more" class="quiet" hidden></p>
+          </div>
+        </div>
+
+        <section id="results-section" class="results" hidden>
+          <div class="result-head">
+            <h2 id="shortlist-summary" class="view-title" aria-live="polite"></h2>
+            <p id="top-count"></p>
+          </div>
+          <div id="status-chips" class="notes"></div>
+          <p id="ai-summary" hidden></p>
+          <div id="ranked-list" class="spots"></div>
+        </section>
+
+        <p id="boot-error" class="alert" role="alert" hidden></p>
+        <p id="idle-hint" class="quiet">Choose a neighbourhood, then rank a shortlist.</p>
+      </section>
+
+      <section id="panel-shortlist" class="panel" data-panel="shortlist">
+        <h2 class="view-title">Your shortlist</h2>
+        <p id="shortlist-empty" class="quiet">Rank a shortlist to fill this view.</p>
+        <div id="shortlist-list" class="spots"></div>
+      </section>
+
+      <section id="panel-saved" class="panel" data-panel="saved">
+        <h2 class="view-title">Saved restaurants</h2>
+        <p id="saved-empty" class="quiet">Save a restaurant to keep it here.</p>
+        <div id="saved-list" class="spots"></div>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+  <script src="/app.js?v=stage" defer></script>
+</body>
+</html>

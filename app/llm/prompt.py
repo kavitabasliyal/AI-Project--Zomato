@@ -1,0 +1,63 @@
+"""Build chat messages for the ranking LLM."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from app.models import Preferences, Restaurant
+
+SYSTEM_MESSAGE = """You are a restaurant recommendation assistant.
+Rank only the supplied candidates.
+Return JSON only, matching this schema:
+{
+  "summary": "One or two sentences comparing the set.",
+  "recommendations": [
+    {
+      "restaurant_id": "<id from a candidate>",
+      "rank": 1,
+      "explanation": "Why this place fits these preferences."
+    }
+  ]
+}
+Copy every restaurant_id from the candidate id field. Do not invent ids.
+Write two or three sentences per explanation. Mention cuisine, cost, rating, votes, rest type, dishes, or a review snippet.
+For a soft preference in notes, cite a supporting catalog field, or say the listing does not show evidence for it.
+Leave out invented discounts, opening hours, distance, and awards.
+Return at most top_k recommendations."""
+
+
+def compact_candidate(restaurant: Restaurant) -> dict[str, Any]:
+    """Serialize a restaurant for the prompt. Omit address, URL, and phone."""
+    return {
+        "id": restaurant.id,
+        "name": restaurant.name,
+        "location": restaurant.location,
+        "cuisines": list(restaurant.cuisines),
+        "cost_for_two": restaurant.cost_for_two,
+        "rating": restaurant.rating,
+        "votes": restaurant.votes,
+        "rest_type": restaurant.rest_type,
+        "online_order": restaurant.online_order,
+        "book_table": restaurant.book_table,
+        "listed_types": list(restaurant.listed_types),
+        "dishes": list(restaurant.dishes[:5]),
+        "review_snippets": list(restaurant.review_snippets[:1]),
+    }
+
+
+def build_messages(
+    preferences: Preferences,
+    candidates: list[Restaurant],
+    top_k: int,
+) -> list[dict[str, str]]:
+    """Build system and user messages for LLMClient.complete."""
+    payload = {
+        "preferences": preferences.model_dump(mode="json"),
+        "top_k": top_k,
+        "candidates": [compact_candidate(item) for item in candidates],
+    }
+    return [
+        {"role": "system", "content": SYSTEM_MESSAGE},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
