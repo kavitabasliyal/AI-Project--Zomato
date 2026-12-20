@@ -1,0 +1,4 @@
+datasets>=2.19.0
+uvicorn>=0.27.0
+streamlit>=1.32.0
+pytest>=8.0.0

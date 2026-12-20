@@ -1,0 +1,550 @@
+{
+  "built_at": "2026-12-14T08:42:51.719987+00:00",
+  "counts": {
+    "raw_rows": 51717,
+    "dropped_missing_name": 0,
+    "unique_restaurants": 12494,
+    "missing_rating": 2990,
+    "missing_cost": 55
+  },
+  "locations": [
+    "Banashankari",
+    "Banaswadi",
+    "Bannerghatta Road",
+    "Basavanagudi",
+    "Basaveshwara Nagar",
+    "Bellandur",
+    "Bommanahalli",
+    "Brigade Road",
+    "Brookefield",
+    "BTM",
+    "Central Bangalore",
+    "Church Street",
+    "City Market",
+    "Commercial Street",
+    "Cunningham Road",
+    "CV Raman Nagar",
+    "Domlur",
+    "East Bangalore",
+    "Ejipura",
+    "Electronic City",
+    "Frazer Town",
+    "HBR Layout",
+    "Hebbal",
+    "Hennur",
+    "Hosur Road",
+    "HSR",
+    "Indiranagar",
+    "Infantry Road",
+    "ITPL Main Road, Whitefield",
+    "Jakkur",
+    "Jalahalli",
+    "Jayanagar",
+    "Jeevan Bhima Nagar",
+    "JP Nagar",
+    "Kaggadasapura",
+    "Kalyan Nagar",
+    "Kammanahalli",
+    "Kanakapura Road",
+    "Kengeri",
+    "Koramangala",
+    "Koramangala 1st Block",
+    "Koramangala 2nd Block",
+    "Koramangala 3rd Block",
+    "Koramangala 4th Block",
+    "Koramangala 5th Block",
+    "Koramangala 6th Block",
+    "Koramangala 7th Block",
+    "Koramangala 8th Block",
+    "KR Puram",
+    "Kumaraswamy Layout",
+    "Langford Town",
+    "Lavelle Road",
+    "Magadi Road",
+    "Majestic",
+    "Malleshwaram",
+    "Marathahalli",
+    "MG Road",
+    "Mysore Road",
+    "Nagarbhavi",
+    "Nagawara",
+    "New BEL Road",
+    "North Bangalore",
+    "Old Airport Road",
+    "Old Madras Road",
+    "Peenya",
+    "Race Course Road",
+    "Rajajinagar",
+    "Rajarajeshwari Nagar",
+    "Rammurthy Nagar",
+    "Residency Road",
+    "Richmond Road",
+    "RT Nagar",
+    "Sadashiv Nagar",
+    "Sahakara Nagar",
+    "Sanjay Nagar",
+    "Sankey Road",
+    "Sarjapur Road",
+    "Seshadripuram",
+    "Shanti Nagar",
+    "Shivajinagar",
+    "South Bangalore",
+    "St. Marks Road",
+    "Thippasandra",
+    "Ulsoor",
+    "Uttarahalli",
+    "Varthur Main Road, Whitefield",
+    "Vasanth Nagar",
+    "Vijay Nagar",
+    "West Bangalore",
+    "Whitefield",
+    "Wilson Garden",
+    "Yelahanka",
+    "Yeshwantpur"
+  ],
+  "cuisines": [
+    {
+      "name": "North Indian",
+      "count": 5073
+    },
+    {
+      "name": "Chinese",
+      "count": 3641
+    },
+    {
+      "name": "South Indian",
+      "count": 2395
+    },
+    {
+      "name": "Fast Food",
+      "count": 2190
+    },
+    {
+      "name": "Biryani",
+      "count": 1771
+    },
+    {
+      "name": "Desserts",
+      "count": 1297
+    },
+    {
+      "name": "Beverages",
+      "count": 1188
+    },
+    {
+      "name": "Continental",
+      "count": 967
+    },
+    {
+      "name": "Cafe",
+      "count": 771
+    },
+    {
+      "name": "Street Food",
+      "count": 755
+    },
+    {
+      "name": "Bakery",
+      "count": 721
+    },
+    {
+      "name": "Italian",
+      "count": 570
+    },
+    {
+      "name": "Andhra",
+      "count": 488
+    },
+    {
+      "name": "Ice Cream",
+      "count": 480
+    },
+    {
+      "name": "Pizza",
+      "count": 449
+    },
+    {
+      "name": "Burger",
+      "count": 420
+    },
+    {
+      "name": "Rolls",
+      "count": 401
+    },
+    {
+      "name": "Mughlai",
+      "count": 392
+    },
+    {
+      "name": "Seafood",
+      "count": 391
+    },
+    {
+      "name": "Kerala",
+      "count": 319
+    },
+    {
+      "name": "Juices",
+      "count": 314
+    },
+    {
+      "name": "Momos",
+      "count": 275
+    },
+    {
+      "name": "Mithai",
+      "count": 274
+    },
+    {
+      "name": "Kebab",
+      "count": 264
+    },
+    {
+      "name": "Arabian",
+      "count": 255
+    },
+    {
+      "name": "American",
+      "count": 233
+    },
+    {
+      "name": "Sandwich",
+      "count": 232
+    },
+    {
+      "name": "Asian",
+      "count": 219
+    },
+    {
+      "name": "Salad",
+      "count": 206
+    },
+    {
+      "name": "Thai",
+      "count": 202
+    },
+    {
+      "name": "Healthy Food",
+      "count": 201
+    },
+    {
+      "name": "Finger Food",
+      "count": 183
+    },
+    {
+      "name": "BBQ",
+      "count": 159
+    },
+    {
+      "name": "Bengali",
+      "count": 142
+    },
+    {
+      "name": "Mangalorean",
+      "count": 127
+    },
+    {
+      "name": "European",
+      "count": 110
+    },
+    {
+      "name": "Mexican",
+      "count": 110
+    },
+    {
+      "name": "Hyderabadi",
+      "count": 96
+    },
+    {
+      "name": "Tea",
+      "count": 96
+    },
+    {
+      "name": "Mediterranean",
+      "count": 90
+    },
+    {
+      "name": "Steak",
+      "count": 79
+    },
+    {
+      "name": "Tibetan",
+      "count": 66
+    },
+    {
+      "name": "Japanese",
+      "count": 47
+    },
+    {
+      "name": "Chettinad",
+      "count": 44
+    },
+    {
+      "name": "Rajasthani",
+      "count": 40
+    },
+    {
+      "name": "Charcoal Chicken",
+      "count": 36
+    },
+    {
+      "name": "Maharashtrian",
+      "count": 36
+    },
+    {
+      "name": "Oriya",
+      "count": 34
+    },
+    {
+      "name": "Lebanese",
+      "count": 32
+    },
+    {
+      "name": "Vietnamese",
+      "count": 32
+    },
+    {
+      "name": "Coffee",
+      "count": 27
+    },
+    {
+      "name": "Middle Eastern",
+      "count": 27
+    },
+    {
+      "name": "Modern Indian",
+      "count": 24
+    },
+    {
+      "name": "Gujarati",
+      "count": 23
+    },
+    {
+      "name": "Korean",
+      "count": 23
+    },
+    {
+      "name": "Turkish",
+      "count": 22
+    },
+    {
+      "name": "French",
+      "count": 20
+    },
+    {
+      "name": "Bihari",
+      "count": 19
+    },
+    {
+      "name": "Malaysian",
+      "count": 18
+    },
+    {
+      "name": "Kashmiri",
+      "count": 16
+    },
+    {
+      "name": "Goan",
+      "count": 13
+    },
+    {
+      "name": "Indonesian",
+      "count": 13
+    },
+    {
+      "name": "Afghan",
+      "count": 12
+    },
+    {
+      "name": "Lucknowi",
+      "count": 11
+    },
+    {
+      "name": "Nepalese",
+      "count": 11
+    },
+    {
+      "name": "Konkan",
+      "count": 10
+    },
+    {
+      "name": "North Eastern",
+      "count": 10
+    },
+    {
+      "name": "Roast Chicken",
+      "count": 10
+    },
+    {
+      "name": "Wraps",
+      "count": 10
+    },
+    {
+      "name": "Tex-Mex",
+      "count": 9
+    },
+    {
+      "name": "Spanish",
+      "count": 8
+    },
+    {
+      "name": "Sushi",
+      "count": 8
+    },
+    {
+      "name": "Bar Food",
+      "count": 7
+    },
+    {
+      "name": "Burmese",
+      "count": 7
+    },
+    {
+      "name": "Singaporean",
+      "count": 7
+    },
+    {
+      "name": "Awadhi",
+      "count": 6
+    },
+    {
+      "name": "Drinks Only",
+      "count": 5
+    },
+    {
+      "name": "Assamese",
+      "count": 4
+    },
+    {
+      "name": "Greek",
+      "count": 4
+    },
+    {
+      "name": "Grill",
+      "count": 4
+    },
+    {
+      "name": "Iranian",
+      "count": 4
+    },
+    {
+      "name": "Tamil",
+      "count": 4
+    },
+    {
+      "name": "Afghani",
+      "count": 3
+    },
+    {
+      "name": "African",
+      "count": 3
+    },
+    {
+      "name": "Naga",
+      "count": 3
+    },
+    {
+      "name": "Parsi",
+      "count": 3
+    },
+    {
+      "name": "Belgian",
+      "count": 2
+    },
+    {
+      "name": "British",
+      "count": 2
+    },
+    {
+      "name": "Bubble Tea",
+      "count": 2
+    },
+    {
+      "name": "German",
+      "count": 2
+    },
+    {
+      "name": "Hot dogs",
+      "count": 2
+    },
+    {
+      "name": "Paan",
+      "count": 2
+    },
+    {
+      "name": "Pan Asian",
+      "count": 2
+    },
+    {
+      "name": "Portuguese",
+      "count": 2
+    },
+    {
+      "name": "South American",
+      "count": 2
+    },
+    {
+      "name": "Sri Lankan",
+      "count": 2
+    },
+    {
+      "name": "Australian",
+      "count": 1
+    },
+    {
+      "name": "Bohri",
+      "count": 1
+    },
+    {
+      "name": "Cantonese",
+      "count": 1
+    },
+    {
+      "name": "Indian",
+      "count": 1
+    },
+    {
+      "name": "Jewish",
+      "count": 1
+    },
+    {
+      "name": "Malwani",
+      "count": 1
+    },
+    {
+      "name": "Mongolian",
+      "count": 1
+    },
+    {
+      "name": "Raw Meats",
+      "count": 1
+    },
+    {
+      "name": "Russian",
+      "count": 1
+    },
+    {
+      "name": "Sindhi",
+      "count": 1
+    },
+    {
+      "name": "Vegan",
+      "count": 1
+    }
+  ],
+  "budget_bands": {
+    "known": true,
+    "cuts": [
+      300,
+      500
+    ],
+    "cut_low_medium": 300,
+    "cut_medium_high": 500,
+    "labels": {
+      "low": "Low · up to ₹300",
+      "medium": "Medium · ₹300–₹500",
+      "high": "High · above ₹500"
+    },
+    "boundary_rule": "A cost equal to a tertile cut belongs to the lower band: low includes cut_low_medium; medium includes cut_medium_high; high is strictly above cut_medium_high."
+  }
+}

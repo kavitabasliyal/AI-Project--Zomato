@@ -8,7 +8,6 @@ __pycache__/
 .ruff_cache/
 .streamlit/
 data/raw/
-data/catalog/
 *.egg-info/
 dist/
 build/
