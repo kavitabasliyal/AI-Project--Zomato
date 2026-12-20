@@ -11,6 +11,7 @@ from typing import Any, Optional
 
 import pandas as pd
 
+from app.ingestion.budget import assign_budget_band
 from app.ingestion.clean import clean_frame
 from app.ingestion.dedupe import OUTPUT_COLUMNS, dedupe_restaurants
 from app.ingestion.load import load_raw_restaurants
@@ -42,28 +43,6 @@ def compute_budget_cuts(costs: pd.Series) -> Optional[tuple[int, int]]:
     if cut_high < cut_low:
         cut_high = cut_low
     return cut_low, cut_high
-
-
-def assign_budget_band(
-    cost: object,
-    cuts: Optional[tuple[int, int]],
-) -> Optional[str]:
-    """Map a cost to ``low``, ``medium``, or ``high`` using documented edges."""
-    if cuts is None:
-        return None
-    if cost is None or (isinstance(cost, float) and math.isnan(cost)):
-        return None
-    try:
-        amount = int(cost)
-    except (TypeError, ValueError):
-        return None
-
-    cut_low, cut_high = cuts
-    if amount <= cut_low:
-        return "low"
-    if amount <= cut_high:
-        return "medium"
-    return "high"
 
 
 def _canonical_label(values: list[str]) -> str:

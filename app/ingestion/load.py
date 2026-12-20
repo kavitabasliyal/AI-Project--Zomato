@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
-from datasets import load_dataset
 
 DATASET_ID = "ManikaSaini/zomato-restaurant-recommendation"
 DATASET_SPLIT = "train"
@@ -25,6 +24,9 @@ def load_raw_restaurants(
     inside the project. Raises on network or dataset errors; callers must not
     write the catalog until this returns successfully.
     """
+    # Imported here so a recommendation request never loads Hugging Face.
+    from datasets import load_dataset
+
     resolved = Path(cache_dir) if cache_dir is not None else DEFAULT_CACHE_DIR
     resolved.mkdir(parents=True, exist_ok=True)
 

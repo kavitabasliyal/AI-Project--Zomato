@@ -8,7 +8,7 @@ from typing import Optional, Sequence
 import pandas as pd
 
 from app.catalog.store import restaurant_from_row
-from app.ingestion.build_catalog import assign_budget_band
+from app.ingestion.budget import assign_budget_band
 from app.models import BudgetBand, Preferences, Restaurant
 from app.retrieval.score import rank_candidates
 
