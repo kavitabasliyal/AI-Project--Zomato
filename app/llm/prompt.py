@@ -24,7 +24,14 @@ Copy restaurant_id from the candidate id field. Do not invent ids.
 Write two or three sentences per explanation. Mention cuisine, cost, rating, votes, rest type, dishes, or a review snippet.
 For a soft preference in notes, cite a supporting catalog field, or say the listing does not show evidence for it.
 Leave out invented discounts, opening hours, distance, and awards.
-Return at most top_k recommendations.
+"""
+
+_CUISINE_RANKING = """The candidates already match the selected cuisine and the other hard filters.
+Return exactly top_k recommendations, or every candidate when fewer than top_k are supplied.
+Use the notes to order the list and to write explanations.
+Do not stop short of top_k because a note is only a partial match."""
+
+_NOTE_RANKING = """Return at most top_k recommendations.
 Include a place only when it fits the preferences, especially the notes.
 Fewer than top_k is correct when the other candidates do not fit. Do not add places just to fill the list."""
 
@@ -59,7 +66,8 @@ def build_messages(
         "top_k": top_k,
         "candidates": [compact_candidate(item) for item in candidates],
     }
+    ranking = _CUISINE_RANKING if preferences.cuisines else _NOTE_RANKING
     return [
-        {"role": "system", "content": SYSTEM_MESSAGE},
+        {"role": "system", "content": f"{SYSTEM_MESSAGE}{ranking}"},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]

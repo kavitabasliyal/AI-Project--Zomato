@@ -207,6 +207,23 @@ def test_sort_by_rank_then_deterministic_order() -> None:
     assert [item.rank for item in result.recommendations] == [1, 2, 3]
 
 
+def test_selected_cuisine_prompt_asks_for_a_full_shortlist() -> None:
+    prefs = Preferences(
+        location="HSR",
+        cuisines=["Pizza"],
+        notes="lively evening",
+    )
+    system = build_messages(prefs, _candidates()[:1], top_k=5)[0]["content"]
+    assert "Return exactly top_k" in system
+    assert "Fewer than top_k is correct" not in system
+
+
+def test_note_only_prompt_allows_a_short_list() -> None:
+    prefs = Preferences(location="HSR", notes="late night dosa")
+    system = build_messages(prefs, _candidates()[:1], top_k=5)[0]["content"]
+    assert "Fewer than top_k is correct" in system
+
+
 def test_prompt_contains_ids_omits_phone_address_url_and_raw_reviews() -> None:
     prefs = Preferences(
         location="Banashankari",

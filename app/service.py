@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import logging
-from typing import Optional, Protocol
+from typing import Callable, Optional, Protocol
 
 from app.catalog.store import CatalogStore
 from app.config import Settings, get_settings
 from app.llm.client import LLMClient
-from app.llm.parse import FALLBACK_SUMMARY, fill_explanation, parse_llm_response
+from app.llm.parse import (
+    FALLBACK_SUMMARY,
+    cuisine_fill_explanation,
+    fill_explanation,
+    parse_llm_response,
+)
 from app.llm.prompt import build_messages
 from app.models import Card, Preferences, RecommendationResult, Restaurant
 from app.retrieval.filter import retrieve_candidates
@@ -98,10 +103,17 @@ class RecommendationService:
                 self.settings.top_k,
             )
 
+        # A chosen cuisine already limited the pool, so a short model list is
+        # topped up to TOP_K from that same pool. Notes without a cuisine can
+        # stay short, which keeps a specific craving from being padded.
+        top_up_cuisine = bool(preferences.cuisines) and parsed.model_kept > 0
         cards = self._hydrate(
             parsed.recommendations,
             retrieval.candidates,
-            fill_shortfall=parsed.model_kept == 0,
+            fill_shortfall=parsed.model_kept == 0 or top_up_cuisine,
+            fill_text=(
+                cuisine_fill_explanation if top_up_cuisine else fill_explanation
+            ),
         )
         summary = parsed.summary if cards else FALLBACK_SUMMARY
         if used_fallback:
@@ -154,6 +166,7 @@ class RecommendationService:
         candidates: list[Restaurant],
         *,
         fill_shortfall: bool = False,
+        fill_text: Callable[[Restaurant], str] = fill_explanation,
     ) -> list[Card]:
         by_id = {item.id: item for item in candidates}
         cards: list[Card] = []
@@ -168,8 +181,6 @@ class RecommendationService:
             used_ids.add(restaurant.id)
             cards.append(_card_from_restaurant(restaurant, item.rank, item.explanation))
 
-        # Fallback rankings can be short if an id no longer resolves.
-        # A successful model list is not topped up with places it skipped.
         if fill_shortfall and len(cards) < self.settings.top_k:
             next_rank = len(cards) + 1
             for candidate in candidates:
@@ -183,7 +194,7 @@ class RecommendationService:
                     _card_from_restaurant(
                         restaurant,
                         next_rank,
-                        fill_explanation(restaurant),
+                        fill_text(restaurant),
                     )
                 )
                 next_rank += 1

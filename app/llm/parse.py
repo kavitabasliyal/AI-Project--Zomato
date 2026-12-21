@@ -35,8 +35,7 @@ class ParseResult(BaseModel):
     model_kept: int = 0
 
 
-def fill_explanation(restaurant: Restaurant) -> str:
-    """Template explanation used when the model omitted a candidate."""
+def _catalog_facts(restaurant: Restaurant) -> str:
     rating_text = (
         f"{restaurant.rating:.1f}"
         if restaurant.rating is not None
@@ -46,10 +45,21 @@ def fill_explanation(restaurant: Restaurant) -> str:
         cost_part = f"about ₹{restaurant.cost_for_two} for two"
     else:
         cost_part = "cost not listed"
+    return f"Rating {rating_text} from {restaurant.votes} votes, {cost_part}."
+
+
+def fill_explanation(restaurant: Restaurant) -> str:
+    """Template explanation used when the model ranking is unusable."""
     return (
         "Included from the catalog ranking because the model response omitted it. "
-        f"Rating {rating_text} from {restaurant.votes} votes, {cost_part}."
+        f"{_catalog_facts(restaurant)}"
     )
+
+
+def cuisine_fill_explanation(restaurant: Restaurant) -> str:
+    """Catalog facts for a cuisine match the model left out of a full shortlist."""
+    cuisines = ", ".join(restaurant.cuisines) if restaurant.cuisines else "the selected cuisine"
+    return f"Matches the selected filters. {cuisines}. {_catalog_facts(restaurant)}"
 
 
 def _cap(text: str, limit: int) -> str:

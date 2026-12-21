@@ -374,6 +374,104 @@ def test_relaxations_are_returned(tmp_path: Path) -> None:
     assert result.recommendations[0].id == "aaaaaaaaaaaaaaaa"
 
 
+def _pizza_rows() -> list[dict[str, object]]:
+    names = [
+        ("aaaaaaaaaaaaaaaa", "Onesta", 4.9, 9000),
+        ("bbbbbbbbbbbbbbbb", "Zee5 Loft", 4.8, 8000),
+        ("cccccccccccccccc", "Napoli Italian Bistro", 4.2, 500),
+        ("dddddddddddddddd", "Cirkus", 4.1, 400),
+    ]
+    rows = []
+    for restaurant_id, name, rating, votes in names:
+        rows.append(
+            {
+                "id": restaurant_id,
+                "name": name,
+                "url": "",
+                "address": "HSR",
+                "location": "HSR",
+                "listed_areas": ["HSR"],
+                "cuisines": ["Pizza"],
+                "cost_for_two": 600,
+                "rating": rating,
+                "votes": votes,
+                "rest_type": "Casual Dining",
+                "online_order": True,
+                "book_table": False,
+                "dishes": ["Pizza"],
+                "listed_types": ["Dine-out"],
+                "review_snippets": [],
+            }
+        )
+    return rows
+
+
+def test_selected_cuisine_short_model_list_fills_to_top_k(tmp_path: Path) -> None:
+    store = _write_catalog(tmp_path, _pizza_rows())
+    fake = FakeLLM(
+        {
+            "summary": "Two lively pizza spots.",
+            "recommendations": [
+                {
+                    "restaurant_id": "cccccccccccccccc",
+                    "rank": 1,
+                    "explanation": "Napoli fits a lively evening.",
+                },
+                {
+                    "restaurant_id": "dddddddddddddddd",
+                    "rank": 2,
+                    "explanation": "Cirkus fits a lively evening.",
+                },
+            ],
+        }
+    )
+    service = RecommendationService(store, llm=fake, settings=_settings(TOP_K=4))
+    result = service.recommend(
+        Preferences(
+            location="HSR",
+            cuisines=["Pizza"],
+            min_rating=3.5,
+            notes="lively evening, buzzing spot, good for going out",
+        )
+    )
+    assert result.used_fallback is False
+    assert [card.name for card in result.recommendations] == [
+        "Napoli Italian Bistro",
+        "Cirkus",
+        "Onesta",
+        "Zee5 Loft",
+    ]
+    assert "Napoli fits" in result.recommendations[0].explanation
+    assert result.recommendations[2].explanation.startswith("Matches the selected filters.")
+
+
+def test_notes_without_cuisine_are_not_padded(tmp_path: Path) -> None:
+    store = _write_catalog(tmp_path)
+    fake = FakeLLM(
+        {
+            "summary": "Only the dosa place fits.",
+            "recommendations": [
+                {
+                    "restaurant_id": "aaaaaaaaaaaaaaaa",
+                    "rank": 1,
+                    "explanation": "Spice Elephant matches the note.",
+                }
+            ],
+        }
+    )
+    service = RecommendationService(store, llm=fake, settings=_settings(TOP_K=5))
+    result = service.recommend(
+        Preferences(
+            location="Banashankari",
+            cuisines=[],
+            min_rating=3.5,
+            notes="late night dosa, quick service",
+        )
+    )
+    assert result.used_fallback is False
+    assert [card.id for card in result.recommendations] == ["aaaaaaaaaaaaaaaa"]
+
+
 def test_budget_and_cuisine_kept_when_shortlist_is_full(tmp_path: Path) -> None:
     store = _write_catalog(tmp_path)
     fake = FakeLLM(
